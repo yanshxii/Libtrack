@@ -1,0 +1,14 @@
+C:\Users\student\Downloads\Libtrack\bin\Debug\net10.0\LibTrack.exe
+C:\Users\student\Downloads\Libtrack\bin\Debug\net10.0\LibTrack.deps.json
+C:\Users\student\Downloads\Libtrack\bin\Debug\net10.0\LibTrack.runtimeconfig.json
+C:\Users\student\Downloads\Libtrack\bin\Debug\net10.0\LibTrack.dll
+C:\Users\student\Downloads\Libtrack\bin\Debug\net10.0\LibTrack.pdb
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.AssemblyInfoInputs.cache
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.AssemblyInfo.cs
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.csproj.CoreCompileInputs.cache
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.dll
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\refint\LibTrack.dll
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.pdb
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\LibTrack.genruntimeconfig.cache
+C:\Users\student\Downloads\Libtrack\obj\Debug\net10.0\ref\LibTrack.dll
