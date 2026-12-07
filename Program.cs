@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
+using LibraryManagementApp;
 
 namespace LibTrack
 {
@@ -9,6 +10,9 @@ namespace LibTrack
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+
+            Database.Initialize();
+
             Application.Run(new Dashboard());
         }
     }

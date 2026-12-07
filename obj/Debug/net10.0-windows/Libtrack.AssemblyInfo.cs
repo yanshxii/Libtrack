@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Libtrack")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+26d0abc7c3d76326cec06dd9707a5629e630af92")]
 [assembly: System.Reflection.AssemblyProductAttribute("Libtrack")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Libtrack")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

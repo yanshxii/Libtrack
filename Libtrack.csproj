@@ -9,5 +9,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Form/**/*.cs" />
+    <ProjectReference Include="Form/LibraryManagementApp.csproj" />
+  </ItemGroup>
+
 </Project>
-  
