@@ -11,8 +11,8 @@ namespace LibraryManagementApp
             // Initialize database
             Database.Initialize();
 
-            // Open Book Management
-            Application.Run(new BookForm());
+            // Open Transaction Management
+            Application.Run(new AttendanceForm());
         }
     }
 }

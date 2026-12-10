@@ -7,9 +7,9 @@ using Microsoft.Data.Sqlite;
 
 namespace LibraryManagementApp
 {
-    public class BookForm : Form
+    public class BookForm
     {
-        TextBox txtTitle = new TextBox();
+        /*TextBox txtTitle = new TextBox();
         TextBox txtAuthor = new TextBox();
         TextBox txtCategory = new TextBox();
         TextBox txtQuantity = new TextBox();
@@ -301,6 +301,6 @@ namespace LibraryManagementApp
             txtQuantity.Clear();
             selectedBookID = 0;
             dgvBooks.ClearSelection();
-        }
+        }*/
     }
 }

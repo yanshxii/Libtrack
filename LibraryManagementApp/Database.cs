@@ -14,12 +14,13 @@ namespace LibraryManagementApp
             connection.Open();
 
             string sql = @"
-                CREATE TABLE IF NOT EXISTS Books (
-                    BookID INTEGER PRIMARY KEY AUTOINCREMENT,
-                    Title TEXT NOT NULL,
-                    Author TEXT NOT NULL,
-                    Category TEXT,
-                    Quantity INTEGER NOT NULL
+                CREATE TABLE IF NOT EXISTS attendance_records (
+                    AttendanceID INTEGER PRIMARY KEY AUTOINCREMENT,
+                    EmployeeID TEXT NOT NULL,
+                    Date TEXT NOT NULL,
+                    TimeIn TEXT,
+                    TimeOut INTEGER,
+                    Status TEXT
                 );";
 
             using var command = new SqliteCommand(sql, connection);

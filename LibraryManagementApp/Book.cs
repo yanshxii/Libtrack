@@ -3,20 +3,20 @@ namespace LibraryManagementApp
 {
     public class Book
     {
-        public string BookID { get; set; }
-        public string Title { get; set; }
-        public string Author { get; set; }
-        public string Category { get; set; }
-        public string Description { get; set; }
+        private int BookID { get; set; }
+        private string Title { get; set; }
+        private string Author { get; set; }
+        private int CategoryID { get; set; }
+        private string Description { get; set; }
 
-        public Book(string bookID, string title,
-            string author, string category,
+        public Book(int bookID, string title,
+            string author, int categoryID,
             string description)
         {
             BookID = bookID;
             Title = title;
             Author = author;
-            Category = category;
+            CategoryID = categoryID;
             Description = description;
         }
     }
