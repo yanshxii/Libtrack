@@ -128,15 +128,15 @@ CREATE TABLE IF NOT EXISTS AttendanceRecords (
         REFERENCES Employees(EmployeeID)
 );
 
-CREATE TABLE IF NOT EXISTS Payments (
-    PaymentID INTEGER PRIMARY KEY AUTOINCREMENT,
-    TransactionID INTEGER NOT NULL,
-    Amount REAL NOT NULL,
+CREATE TABLE Payments (
+    PaymentId INTEGER PRIMARY KEY AUTOINCREMENT,
+    TransactionId INTEGER NOT NULL UNIQUE,
     PaymentDate TEXT NOT NULL,
     PaymentMethod TEXT NOT NULL,
+    PaymentStatus TEXT NOT NULL,
 
-    FOREIGN KEY(TransactionID)
-        REFERENCES Transactions(TransactionID)
+    FOREIGN KEY (TransactionId)
+        REFERENCES Transactions(TransactionId)
 );
 
 ";
