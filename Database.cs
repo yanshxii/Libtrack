@@ -109,19 +109,22 @@ CREATE TABLE IF NOT EXISTS SalesTransactionCopies (
 CREATE TABLE IF NOT EXISTS Employees (
     EmployeeID INTEGER PRIMARY KEY AUTOINCREMENT,
     FullName TEXT NOT NULL,
-    Position TEXT,
-    ContactNumber TEXT
+    Position TEXT NOT NULL,
+    ContactNumber TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS AttendanceRecords (
     AttendanceID INTEGER PRIMARY KEY AUTOINCREMENT,
     EmployeeID INTEGER NOT NULL,
-    Date TEXT NOT NULL,
+    FullName TEXT NOT NULL,
+    AttendanceDate TEXT NOT NULL,
     TimeIn TEXT,
     TimeOut TEXT,
 
-    FOREIGN KEY(EmployeeID)
-        REFERENCES Employees(EmployeeID)
+    FOREIGN KEY (EmployeeID)
+        REFERENCES Employees(EmployeeID),
+
+    UNIQUE (EmployeeID, AttendanceDate)
 );
 
 CREATE TABLE IF NOT EXISTS Payments (

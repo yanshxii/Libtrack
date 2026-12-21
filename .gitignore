@@ -4,6 +4,3 @@ obj/
 .vscode/
 *.user
 *.suo
-AttendanceForm.cs
-AttendanceRecord.cs
-Employee.cs
