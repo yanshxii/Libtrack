@@ -1,7 +1,3 @@
-
-using System;
-using System.Windows.Forms;
-
 namespace LibTrack;
 
 internal static class Program
@@ -9,11 +5,7 @@ internal static class Program
     [STAThread]
     static void Main()
     {
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-
-        Database.Initialize();
-
+        ApplicationConfiguration.Initialize();
         Application.Run(new MainForm());
     }
 }
