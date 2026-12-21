@@ -6,3 +6,4 @@ obj/
 *.suo
 AttendanceForm.cs
 AttendanceRecord.cs
+Employee.cs

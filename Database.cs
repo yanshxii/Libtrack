@@ -29,7 +29,7 @@ public static class Database
 
 CREATE TABLE IF NOT EXISTS Categories (
     CategoryID INTEGER PRIMARY KEY AUTOINCREMENT,
-    CategoryName TEXT NOT NULL UNIQUE,
+    CategoryName TEXT NOT NULL,
     Description TEXT
 );
 
@@ -37,54 +37,50 @@ CREATE TABLE IF NOT EXISTS Books (
     BookID INTEGER PRIMARY KEY AUTOINCREMENT,
     Title TEXT NOT NULL,
     Author TEXT NOT NULL,
-    CategoryID INTEGER,
+    CategoryID INTEGER NOT NULL,
     Description TEXT,
-    FOREIGN KEY(CategoryID)
+
+    FOREIGN KEY (CategoryID)
         REFERENCES Categories(CategoryID)
 );
 
 CREATE TABLE IF NOT EXISTS BookCopies (
     CopyID INTEGER PRIMARY KEY AUTOINCREMENT,
     BookID INTEGER NOT NULL,
-    Status TEXT NOT NULL DEFAULT 'Available',
-    AcquisitionDate TEXT,
-    FOREIGN KEY(BookID)
+    Status TEXT NOT NULL,
+    AcquisitionDate TEXT NOT NULL,
+
+    FOREIGN KEY (BookID)
         REFERENCES Books(BookID)
 );
 
 CREATE TABLE IF NOT EXISTS Borrowers (
     BorrowerID INTEGER PRIMARY KEY AUTOINCREMENT,
     FullName TEXT NOT NULL,
-    ContactNumber TEXT,
-    Address TEXT
+    ContactNumber TEXT NOT NULL,
+    Address TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS Transactions (
     TransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
-    TransactionType TEXT NOT NULL,
     TransactionDate TEXT NOT NULL,
-    TotalAmount REAL NOT NULL DEFAULT 0
+    TotalAmount REAL NOT NULL,
+    TransactionType TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS BorrowTransactions (
-    BorrowTransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
-    TransactionID INTEGER NOT NULL UNIQUE,
+    TransactionID INTEGER PRIMARY KEY,
     BorrowerID INTEGER NOT NULL,
-    BookCopyID INTEGER NOT NULL,
-    BorrowingDate TEXT NOT NULL,
     DueDate TEXT NOT NULL,
     ReturnDate TEXT,
-    BorrowingFee REAL NOT NULL DEFAULT 0,
-    Status TEXT NOT NULL DEFAULT 'Borrowed',
+    BorrowingFee REAL NOT NULL,
+    Status TEXT NOT NULL,
 
-    FOREIGN KEY(TransactionID)
+    FOREIGN KEY (TransactionID)
         REFERENCES Transactions(TransactionID),
 
-    FOREIGN KEY(BorrowerID)
-        REFERENCES Borrowers(BorrowerID),
-
-    FOREIGN KEY(BookCopyID)
-        REFERENCES BookCopies(CopyID)
+    FOREIGN KEY (BorrowerID)
+        REFERENCES Borrowers(BorrowerID)
 );
 
 CREATE TABLE IF NOT EXISTS SalesTransactions (
@@ -128,7 +124,7 @@ CREATE TABLE IF NOT EXISTS AttendanceRecords (
         REFERENCES Employees(EmployeeID)
 );
 
-CREATE TABLE Payments (
+CREATE TABLE IF NOT EXISTS Payments (
     PaymentId INTEGER PRIMARY KEY AUTOINCREMENT,
     TransactionId INTEGER NOT NULL UNIQUE,
     PaymentDate TEXT NOT NULL,

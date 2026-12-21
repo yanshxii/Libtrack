@@ -5,10 +5,10 @@ namespace LibraryManagementApp
     {
         public int TransactionID { get; set; }
         public DateOnly TransactionDate { get; set; }
-        public int TotalAmount { get; set; }
+        public decimal TotalAmount { get; set; }
 
         public Transaction(int transactionID,
-            DateOnly transactionDate, int totalAmount)
+            DateOnly transactionDate, decimal totalAmount)
         {
             TransactionID = transactionID;
             TransactionDate = transactionDate;
