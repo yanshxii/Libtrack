@@ -64,7 +64,6 @@ internal static class Ui
         host.Controls.Add(header);
         header.BringToFront();
     }
-
     public static void ShowNotConnected(string action)
         => MessageBox.Show($"{action}\n\nThis is a visual GUI starter. Connect this button to your SQLite service method to enable it.", "Not connected yet", MessageBoxButtons.OK, MessageBoxIcon.Information);
 }
