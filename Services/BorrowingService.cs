@@ -1,17 +1,45 @@
+using System;
+using System.Collections.Generic;
 using Microsoft.Data.Sqlite;
 using LibraryManagementApp;
+using LibTrack;
+public class BorrowerOption
+{
+    public int BorrowerID { get; set; }
+    public string FullName { get; set; } = "";
+}
 
+public class BorrowableCopyOption
+{
+    public int CopyID { get; set; }
+    public int BookID { get; set; }
+    public string BookTitle { get; set; } = "";
+
+    public string DisplayText => $"{BookTitle} - Copy #{CopyID}";
+}
+
+public class BorrowingListItem
+{
+    public int TransactionID { get; set; }
+    public string BorrowerName { get; set; } = "";
+    public string BookTitle { get; set; } = "";
+    public int CopyID { get; set; }
+    public DateOnly BorrowedDate { get; set; }
+    public DateOnly DueDate { get; set; }
+    public string Status { get; set; } = "";
+    public decimal BorrowingFee { get; set; }
+}
 public class BorrowingService
 {
     private readonly string connectionString =
-        "Data Source=libtrack.db";
+        Database.ConnectionString;
 
     public void CreateBorrowing(BorrowTransaction borrowing, int copyID)
     {
-        using var connection =
-            new SqliteConnection(connectionString);
+        using var connection = Database.GetConnection();
 
-        connection.Open();
+        if (connection.State != System.Data.ConnectionState.Open)
+            connection.Open();
 
         using var dbTransaction = connection.BeginTransaction();
 
@@ -95,13 +123,126 @@ public class BorrowingService
             throw;
         }
     }
+    public List<BorrowerOption> GetBorrowers()
+    {
+        var borrowers = new List<BorrowerOption>();
+
+        using var connection = Database.GetConnection();
+
+        string query = @"
+            SELECT BorrowerID, FullName
+            FROM Borrowers
+            ORDER BY FullName";
+
+        using var command = new SqliteCommand(query, connection);
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            borrowers.Add(new BorrowerOption
+            {
+                BorrowerID = Convert.ToInt32(reader["BorrowerID"]),
+                FullName = reader["FullName"].ToString() ?? ""
+            });
+        }
+
+        return borrowers;
+    }
+    public List<BorrowableCopyOption> GetAvailableCopies()
+    {
+        var copies = new List<BorrowableCopyOption>();
+
+        using var connection = Database.GetConnection();
+
+        string query = @"
+            SELECT bc.CopyID, bc.BookID, b.Title
+            FROM BookCopies bc
+            INNER JOIN Books b ON bc.BookID = b.BookID
+            WHERE bc.Status = 'Available'
+            ORDER BY b.Title, bc.CopyID";
+
+        using var command = new SqliteCommand(query, connection);
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            copies.Add(new BorrowableCopyOption
+            {
+                CopyID = Convert.ToInt32(reader["CopyID"]),
+                BookID = Convert.ToInt32(reader["BookID"]),
+                BookTitle = reader["Title"].ToString() ?? ""
+            });
+        }
+
+        return copies;
+    }
+    public List<BorrowingListItem> GetAllBorrowings()
+    {
+        var borrowings = new List<BorrowingListItem>();
+
+        using var connection = Database.GetConnection();
+
+        string query = @"
+            SELECT
+                t.TransactionID,
+                br.FullName,
+                b.Title,
+                bc.CopyID,
+                t.TransactionDate,
+                bt.DueDate,
+                bt.Status,
+                bt.BorrowingFee
+            FROM BorrowTransactions bt
+            INNER JOIN Transactions t
+                ON bt.TransactionID = t.TransactionID
+            INNER JOIN Borrowers br
+                ON bt.BorrowerID = br.BorrowerID
+            INNER JOIN BookCopies bc
+                ON bt.CopyID = bc.CopyID
+            INNER JOIN Books b
+                ON bc.BookID = b.BookID
+            ORDER BY t.TransactionID DESC";
+
+        using var command = new SqliteCommand(query, connection);
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            DateOnly dueDate = DateOnly.Parse(
+                reader["DueDate"].ToString()!);
+
+            string status = reader["Status"].ToString() ?? "Active";
+
+            // Display overdue when an active borrowing passes its due date.
+            if (status == "Active" &&
+                dueDate < DateOnly.FromDateTime(DateTime.Today))
+            {
+                status = "Overdue";
+            }
+
+            borrowings.Add(new BorrowingListItem
+            {
+                TransactionID = Convert.ToInt32(reader["TransactionID"]),
+                BorrowerName = reader["FullName"].ToString() ?? "",
+                BookTitle = reader["Title"].ToString() ?? "",
+                CopyID = Convert.ToInt32(reader["CopyID"]),
+                BorrowedDate = DateOnly.Parse(
+                    reader["TransactionDate"].ToString()!),
+                DueDate = dueDate,
+                Status = status,
+                BorrowingFee = Convert.ToDecimal(reader["BorrowingFee"])
+            });
+        }
+
+        return borrowings;
+    }
 
     public void ProcessReturn(int transactionID)
     {
-        using var connection =
-            new SqliteConnection(connectionString);
+        using var connection = Database.GetConnection();
 
-        connection.Open();
+        if (connection.State != System.Data.ConnectionState.Open)
+            connection.Open();
 
         using var dbTransaction = connection.BeginTransaction();
 

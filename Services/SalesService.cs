@@ -3,6 +3,25 @@ using System.Collections.Generic;
 using Microsoft.Data.Sqlite;
 using LibraryManagementApp;
 using LibTrack;
+public class AvailableCopyOption
+{
+    public int CopyID { get; set; }
+    public int BookID { get; set; }
+    public string BookTitle { get; set; } = "";
+
+    public string DisplayText => $"Copy #{CopyID} - {BookTitle}";
+}
+
+public class SalesListItem
+{
+    public int SalesTransactionID { get; set; }
+    public DateTime SaleDate { get; set; }
+    public string BookTitle { get; set; } = "";
+    public int CopyID { get; set; }
+    public int QuantitySold { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal Total => QuantitySold * UnitPrice;
+}
 public class SalesService
 {
     private readonly string connectionString =
@@ -125,6 +144,33 @@ public class SalesService
 
                 saleCommand.ExecuteNonQuery();
             }
+            int salesTransactionID;
+
+            using (var idCommand = new SqliteCommand(
+                "SELECT last_insert_rowid();", connection, dbTransaction))
+            {
+                salesTransactionID = Convert.ToInt32(idCommand.ExecuteScalar());
+            }
+
+            // Link every sold copy to this sales transaction.
+            string linkQuery = @"
+                INSERT INTO SalesTransactionCopies
+                    (SalesTransactionID, CopyID)
+                VALUES
+                    (@SalesTransactionID, @CopyID)";
+
+            foreach (int selectedCopyID in copyIDs)
+            {
+                using var linkCommand =
+                    new SqliteCommand(linkQuery, connection, dbTransaction);
+
+                linkCommand.Parameters.AddWithValue(
+                    "@SalesTransactionID", salesTransactionID);
+
+                linkCommand.Parameters.AddWithValue("@CopyID", selectedCopyID);
+
+                linkCommand.ExecuteNonQuery();
+            }
 
             // 5. Mark every selected copy as Sold.
             string updateQuery = @"
@@ -156,4 +202,76 @@ public class SalesService
             throw;
         }
     }
+    public List<AvailableCopyOption> GetAvailableCopies()
+    {
+        var copies = new List<AvailableCopyOption>();
+
+        using var connection = Database.GetConnection();
+
+        string query = @"
+            SELECT bc.CopyID, bc.BookID, b.Title
+            FROM BookCopies bc
+            INNER JOIN Books b ON bc.BookID = b.BookID
+            WHERE bc.Status = 'Available'
+            ORDER BY b.Title, bc.CopyID";
+
+        using var command = new SqliteCommand(query, connection);
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            copies.Add(new AvailableCopyOption
+            {
+                CopyID = Convert.ToInt32(reader["CopyID"]),
+                BookID = Convert.ToInt32(reader["BookID"]),
+                BookTitle = reader["Title"].ToString() ?? ""
+            });
+        }
+
+        return copies;
+    }
+    public List<SalesListItem> GetAllSales()
+    {
+        var sales = new List<SalesListItem>();
+
+        using var connection = Database.GetConnection();
+
+        string query = @"
+            SELECT
+                st.SalesTransactionID,
+                t.TransactionDate,
+                b.Title,
+                stc.CopyID,
+                st.QuantitySold,
+                st.UnitPrice
+            FROM SalesTransactions st
+            INNER JOIN Transactions t
+                ON st.TransactionID = t.TransactionID
+            INNER JOIN Books b
+                ON st.BookID = b.BookID
+            LEFT JOIN SalesTransactionCopies stc
+                ON st.SalesTransactionID = stc.SalesTransactionID
+            ORDER BY st.SalesTransactionID DESC, stc.CopyID";
+
+        using var command = new SqliteCommand(query, connection);
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            sales.Add(new SalesListItem
+            {
+                SalesTransactionID = Convert.ToInt32(reader["SalesTransactionID"]),
+                SaleDate = Convert.ToDateTime(reader["TransactionDate"]),
+                BookTitle = reader["Title"].ToString() ?? "",
+                CopyID = reader["CopyID"] == DBNull.Value
+                    ? 0
+                    : Convert.ToInt32(reader["CopyID"]),
+                QuantitySold = Convert.ToInt32(reader["QuantitySold"]),
+                UnitPrice = Convert.ToDecimal(reader["UnitPrice"])
+            });
+        }
+
+        return sales;
+    }
+
 }

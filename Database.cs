@@ -102,11 +102,11 @@ public static class Database
 
         CREATE TABLE IF NOT EXISTS SalesTransactionCopies (
             SalesTransactionID INTEGER NOT NULL,
-            BookCopyID INTEGER NOT NULL UNIQUE,
-            PRIMARY KEY (SalesTransactionID, BookCopyID),
+            CopyID INTEGER NOT NULL,
+            PRIMARY KEY (SalesTransactionID, CopyID),
             FOREIGN KEY (SalesTransactionID)
                 REFERENCES SalesTransactions(SalesTransactionID),
-            FOREIGN KEY (BookCopyID)
+            FOREIGN KEY (CopyID)
                 REFERENCES BookCopies(CopyID)
         );
 
@@ -138,7 +138,8 @@ public static class Database
             PaymentDate TEXT NOT NULL,
             PaymentMethod TEXT NOT NULL,
             PaymentStatus TEXT NOT NULL DEFAULT 'Pending',
-            FOREIGN KEY (TransactionId) REFERENCES Transactions(TransactionID)
+            FOREIGN KEY (TransactionId)
+                REFERENCES Transactions(TransactionID)
         );
 
         CREATE INDEX IF NOT EXISTS IX_Books_Title
