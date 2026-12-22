@@ -23,7 +23,7 @@ public class BorrowingForm : UserControl
 
         Ui.PageHeader(
             this,
-            "Borrowing & Returns",
+            "Borrowing && Returns",
             "Issue available copies, set due dates and process returns.");
 
         var body = new Panel

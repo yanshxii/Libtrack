@@ -23,7 +23,7 @@ public class MainForm : Form
         var sidebar = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Navy, Padding = new Padding(12) };
         shell.Controls.Add(sidebar, 0, 0);
 
-        var brand = new Label { Text = "📚" + Environment.NewLine + "LIBRARY" + Environment.NewLine + "MANAGEMENT" + Environment.NewLine + "SYSTEM", Dock = DockStyle.Top, Height = 170, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.White, Font = new Font("Segoe UI", 17, FontStyle.Bold) };
+        var brand = new Label { Text = "LIBRARY" + Environment.NewLine + "MANAGEMENT" + Environment.NewLine + "SYSTEM", Dock = DockStyle.Top, Height = 170, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.White, Font = new Font("Segoe UI", 17, FontStyle.Bold) };
         sidebar.Controls.Add(brand);
 
         var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(0, 8, 0, 0) };
@@ -37,7 +37,7 @@ public class MainForm : Form
         AddNav(nav, "Dashboard", () => ShowPage("Dashboard"));
         AddNav(nav, "Books", () => ShowPage("Books"));
         AddNav(nav, "Borrowers", () => ShowPage("Borrowers"));
-        AddNav(nav, "Borrowing & Returns", () => ShowPage("Borrowing"));
+        AddNav(nav, "Borrowing && Returns", () => ShowPage("Borrowing"));
         AddNav(nav, "Book Sales", () => ShowPage("Sales"));
         AddNav(nav, "Payments", () => ShowPage("Payments"));
         AddNav(nav, "Employees", () => ShowPage("Employees"));
@@ -88,6 +88,6 @@ public class MainForm : Form
         var page = pages[name];
         page.Dock = DockStyle.Fill;
         contentPanel.Controls.Add(page);
-        pageTitle.Text = name == "Borrowing" ? "Borrowing & Returns" : name == "Sales" ? "Book Sales" : name;
+        pageTitle.Text = name == "Borrowing" ? "Borrowing && Returns" : name == "Sales" ? "Book Sales" : name;
     }
 }
