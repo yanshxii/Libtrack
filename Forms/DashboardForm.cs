@@ -1,4 +1,5 @@
 namespace LibTrack;
+using System.Reflection;
 
 public class DashboardForm : UserControl
 {
@@ -25,7 +26,11 @@ public class DashboardForm : UserControl
         var quickGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
         quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); quickGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         quickGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 50)); quickGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        foreach (var name in new[] { "＋ Add Book", "＋ Register Borrower", "↔ Borrow Book", "↩ Return Book" })
+        foreach (var name in new[] { "＋ Add Book" })
+        {
+            var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => AddBook(); quickGrid.Controls.Add(b);
+        }
+        foreach (var name in new[] { "＋ Register Borrower", "↔ Borrow Book", "↩ Return Book" })
         {
             var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => Ui.ShowNotConnected(name); quickGrid.Controls.Add(b);
         }
@@ -49,6 +54,12 @@ public class DashboardForm : UserControl
         overdueGrid.Rows.Add("1984", "Juan Dela Cruz", "Dec 18, 2026", "3");
         overdueGrid.Rows.Add("The Hobbit", "Ana Reyes", "Dec 19, 2026", "2");
         overdue.Controls.Add(overdueGrid); layout.Controls.Add(overdue, 1, 2);
+    }
+    private void AddBook()
+    {
+        BooksForm instance = new BooksForm();
+        MethodInfo? method = typeof(BooksForm).GetMethod("AddBook", BindingFlags.NonPublic | BindingFlags.Instance);
+        method?.Invoke(instance, null);
     }
 
     private Control Stat(string title, string value, string symbol)
