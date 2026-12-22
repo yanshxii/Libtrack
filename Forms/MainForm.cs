@@ -60,7 +60,7 @@ public class MainForm : Form
         right.Controls.Add(contentPanel);
         contentPanel.BringToFront();
 
-        pages["Dashboard"] = new DashboardForm();
+        pages["Dashboard"] = new DashboardForm(ShowPage);
         pages["Books"] = new BooksForm();
         pages["Borrowers"] = new BorrowersForm();
         pages["Borrowing"] = new BorrowingForm();
