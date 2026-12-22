@@ -179,4 +179,27 @@ public class PaymentEditorForm : Form
                 MessageBoxIcon.Error);
         }
     }
+    private void LoadUnpaidTransactions()
+    {
+        try
+        {
+            var transactions = paymentService.GetUnpaidTransactions();
+
+            transactionCombo.DataSource = null;
+            transactionCombo.DataSource = transactions;
+
+            transactionCombo.DisplayMember = "DisplayText";
+            transactionCombo.ValueMember = "TransactionId";
+
+            if (transactions.Count == 0)
+            {
+                MessageBox.Show("There are no unpaid transactions.");
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Unable to load unpaid transactions: " + ex.Message);
+        }
+    }
 }

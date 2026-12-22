@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Data.Sqlite;
 using LibraryManagementApp;
 using LibTrack;
@@ -193,6 +194,60 @@ public class BookService
                 ? ""
                 : reader["Description"].ToString() ?? ""
         );
+    }
+    public void AddCopies(int bookID, int quantity)
+    {
+        if (quantity <= 0)
+            throw new Exception("Quantity must be greater than zero.");
+
+        using var connection = Database.GetConnection();
+        using var transaction = connection.BeginTransaction();
+
+        try
+        {
+            string checkQuery = @"
+                SELECT COUNT(*)
+                FROM Books
+                WHERE BookID = @BookID";
+
+            using (var checkCommand =
+                new SqliteCommand(checkQuery, connection, transaction))
+            {
+                checkCommand.Parameters.AddWithValue("@BookID", bookID);
+
+                int exists = Convert.ToInt32(checkCommand.ExecuteScalar());
+
+                if (exists == 0)
+                    throw new Exception("Book not found.");
+            }
+
+            string insertQuery = @"
+                INSERT INTO BookCopies
+                    (BookID, Status, AcquisitionDate)
+                VALUES
+                    (@BookID, 'Available', @AcquisitionDate)";
+
+            for (int i = 0; i < quantity; i++)
+            {
+                using var insertCommand =
+                    new SqliteCommand(insertQuery, connection, transaction);
+
+                insertCommand.Parameters.AddWithValue("@BookID", bookID);
+
+                insertCommand.Parameters.AddWithValue(
+                    "@AcquisitionDate",
+                    DateTime.Today.ToString("yyyy-MM-dd"));
+
+                insertCommand.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 }
 

@@ -70,19 +70,21 @@ public class PaymentService
         var transactions = new List<PaymentTransactionOption>();
 
         using var connection = Database.GetConnection();
-        using var command = connection.CreateCommand();
 
-        command.CommandText = @"
+        string query = @"
             SELECT
                 t.TransactionID,
                 t.TotalAmount,
                 t.TransactionType
             FROM Transactions t
             LEFT JOIN Payments p
-                ON t.TransactionID = p.TransactionId
-            WHERE p.PaymentId IS NULL
+                ON t.TransactionID = p.TransactionID
+            WHERE p.TransactionID IS NULL
+            AND t.TotalAmount > 0
+            AND t.TransactionType IN ('Borrowing', 'Sale')
             ORDER BY t.TransactionID DESC";
 
+        using var command = new SqliteCommand(query, connection);
         using var reader = command.ExecuteReader();
 
         while (reader.Read())

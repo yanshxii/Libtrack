@@ -30,7 +30,11 @@ public class DashboardForm : UserControl
         {
             var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => AddBook(); quickGrid.Controls.Add(b);
         }
-        foreach (var name in new[] { "＋ Register Borrower", "↔ Borrow Book", "↩ Return Book" })
+        foreach (var name in new[] { "＋ Register Borrower" })
+        {
+            var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => RegisterBorrower(); quickGrid.Controls.Add(b);
+        }
+        foreach (var name in new[] { "↔ Borrow Book", "↩ Return Book" })
         {
             var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => Ui.ShowNotConnected(name); quickGrid.Controls.Add(b);
         }
@@ -61,7 +65,12 @@ public class DashboardForm : UserControl
         MethodInfo? method = typeof(BooksForm).GetMethod("AddBook", BindingFlags.NonPublic | BindingFlags.Instance);
         method?.Invoke(instance, null);
     }
-
+    private void RegisterBorrower()
+    {
+        BorrowersForm instance = new BorrowersForm();
+        MethodInfo? method = typeof(BorrowersForm).GetMethod("RegisterBorrower", BindingFlags.NonPublic | BindingFlags.Instance);
+        method?.Invoke(instance, null);
+    }
     private Control Stat(string title, string value, string symbol)
     {
         var p = new Panel { Width = 205, Height = 82, BackColor = Color.White, Margin = new Padding(5), Padding = new Padding(10) };

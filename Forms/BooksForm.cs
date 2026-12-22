@@ -45,6 +45,10 @@ public class BooksForm : UserControl
         add.Click += (_, _) => AddBook();
         toolbar.Controls.Add(add);
 
+        var addCopies = Ui.Button("+ Add Copies");
+        addCopies.Click += (_, _) => AddCopies();
+        toolbar.Controls.Add(addCopies);
+
         var edit = Ui.Button("Edit");
         edit.Click += (_, _) => EditBook();
         toolbar.Controls.Add(edit);
@@ -137,6 +141,119 @@ public class BooksForm : UserControl
                 "Success",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+        }
+    }
+    // ADD PHYSICAL COPIES TO SELECTED BOOK
+    private void AddCopies()
+    {
+        if (grid.SelectedRows.Count == 0)
+        {
+            MessageBox.Show("Please select a book first.");
+            return;
+        }
+
+        int bookID = Convert.ToInt32(
+            grid.SelectedRows[0].Cells[0].Value);
+
+        string title =
+            grid.SelectedRows[0].Cells[1].Value?.ToString() ?? "";
+
+        // Create quantity dialog
+        using var dialog = new Form
+        {
+            Text = "Add Book Copies",
+            Size = new Size(350, 190),
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false
+        };
+
+        var layout = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            Padding = new Padding(15),
+            WrapContents = false
+        };
+
+        var bookLabel = new Label
+        {
+            Text = "Book: " + title,
+            AutoSize = true,
+            Font = new Font("Segoe UI", 10, FontStyle.Bold)
+        };
+
+        var quantityLabel = new Label
+        {
+            Text = "Number of copies to add:",
+            AutoSize = true
+        };
+
+        var quantityInput = new NumericUpDown
+        {
+            Minimum = 1,
+            Maximum = 1000,
+            Value = 1,
+            Width = 100
+        };
+
+        var confirm = new Button
+        {
+            Text = "Add Copies",
+            Width = 100,
+            DialogResult = DialogResult.OK
+        };
+
+        var cancel = new Button
+        {
+            Text = "Cancel",
+            Width = 100,
+            DialogResult = DialogResult.Cancel
+        };
+
+        var buttons = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            FlowDirection = FlowDirection.LeftToRight
+        };
+
+        buttons.Controls.Add(confirm);
+        buttons.Controls.Add(cancel);
+
+        layout.Controls.Add(bookLabel);
+        layout.Controls.Add(quantityLabel);
+        layout.Controls.Add(quantityInput);
+        layout.Controls.Add(buttons);
+
+        dialog.Controls.Add(layout);
+        dialog.AcceptButton = confirm;
+        dialog.CancelButton = cancel;
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            int quantity = (int)quantityInput.Value;
+
+            bookService.AddCopies(bookID, quantity);
+
+            LoadBooks();
+
+            MessageBox.Show(
+                $"{quantity} cop{(quantity == 1 ? "y" : "ies")} added successfully to '{title}'.",
+                "Copies Added",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not add copies: " + ex.Message,
+                "Database Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 

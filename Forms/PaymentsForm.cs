@@ -150,17 +150,11 @@ public class PaymentsForm : UserControl
     // RECORD PAYMENT
     private void AddPayment()
     {
-        using var form = new PaymentEditorForm();
+        using var editor = new PaymentEditorForm();
 
-        if (form.ShowDialog(this) == DialogResult.OK)
+        if (editor.ShowDialog() == DialogResult.OK)
         {
             LoadPayments();
-
-            MessageBox.Show(
-                "Payment has been recorded!",
-                "Success",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
         }
     }
 }
