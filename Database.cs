@@ -159,9 +159,44 @@ public static class Database
         """;
 
         command.ExecuteNonQuery();
+        EnsureBookArchiveColumn();
 
         SeedCategories(connection);
     }
+
+    private static void EnsureBookArchiveColumn()
+    {
+        using var connection = GetConnection();
+
+        using var checkCommand = new SqliteCommand(
+            "PRAGMA table_info(Books);",
+            connection);
+
+        bool columnExists = false;
+
+        using (var reader = checkCommand.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                if (reader["name"]?.ToString() == "IsDeleted")
+                {
+                    columnExists = true;
+                    break;
+                }
+            }
+        }
+
+        if (!columnExists)
+        {
+            using var alterCommand = new SqliteCommand(
+                @"ALTER TABLE Books
+                ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;",
+                connection);
+
+            alterCommand.ExecuteNonQuery();
+        }
+    }
+
 
     private static void AddColumnIfMissing(
         SqliteConnection connection,

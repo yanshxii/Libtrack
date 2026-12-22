@@ -12,7 +12,6 @@ public class BorrowersForm : UserControl
     private readonly BorrowerService borrowerService = new();
     private readonly DataGridView grid;
     private readonly TextBox searchBox;
-
     public BorrowersForm()
     {
         BackColor = Ui.Pale;
@@ -31,15 +30,18 @@ public class BorrowersForm : UserControl
 
         Controls.Add(body);
 
+        // TOOLBAR
         var bar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 48
+            Height = 48,
+            WrapContents = false,
+            AutoScroll = true,
+            Padding = new Padding(0, 0, 0, 4)
         };
 
         searchBox = Ui.SearchBox("Search name or contact...");
         searchBox.TextChanged += (_, _) => LoadBorrowers();
-
         bar.Controls.Add(searchBox);
 
         var add = Ui.Button("+ Register Borrower", true);
@@ -54,10 +56,7 @@ public class BorrowersForm : UserControl
         history.Click += (_, _) => ViewBorrowingHistory();
         bar.Controls.Add(history);
 
-        body.Controls.Add(bar);
-
-        grid = Ui.Grid();
-
+        // DATA GRID
         grid = Ui.Grid();
 
         Ui.AddColumns(
@@ -72,12 +71,14 @@ public class BorrowersForm : UserControl
         grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         grid.MultiSelect = false;
         grid.ReadOnly = true;
-
-        body.Controls.Add(grid);
+        grid.AllowUserToAddRows = false;
         grid.Dock = DockStyle.Fill;
 
+        // IMPORTANT: Add the grid FIRST, then the toolbar.
+        body.Controls.Add(grid);
         body.Controls.Add(bar);
-        bar.Dock = DockStyle.Top;
+
+        // Keep toolbar above the grid.
         bar.BringToFront();
 
         LoadBorrowers();

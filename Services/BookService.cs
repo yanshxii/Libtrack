@@ -26,21 +26,19 @@ public class BookService
 
         command.CommandText = @"
             SELECT
-                b.BookID,
-                b.Title,
-                b.Author,
-                COALESCE(c.CategoryName, 'Uncategorized') AS Category,
-                COUNT(bc.CopyID) AS TotalCopies,
-                SUM(CASE WHEN bc.Status = 'Available' THEN 1 ELSE 0 END) AS Available,
-                SUM(CASE WHEN bc.Status = 'Borrowed' THEN 1 ELSE 0 END) AS Borrowed
-            FROM Books b
-            LEFT JOIN Categories c
-                ON b.CategoryID = c.CategoryID
-            LEFT JOIN BookCopies bc
-                ON b.BookID = bc.BookID
-            GROUP BY
-                b.BookID, b.Title, b.Author, c.CategoryName
-            ORDER BY b.Title ASC;";
+            b.BookID,
+            b.Title,
+            b.Author,
+            c.CategoryName AS Category,
+            COUNT(bc.CopyID) AS TotalCopies,
+            SUM(CASE WHEN bc.Status = 'Available' THEN 1 ELSE 0 END) AS Available,
+            SUM(CASE WHEN bc.Status = 'Borrowed' THEN 1 ELSE 0 END) AS Borrowed
+        FROM Books b
+        LEFT JOIN Categories c ON b.CategoryID = c.CategoryID
+        LEFT JOIN BookCopies bc ON b.BookID = bc.BookID
+        WHERE b.IsDeleted = 0
+        GROUP BY b.BookID, b.Title, b.Author, c.CategoryName
+        ORDER BY b.BookID DESC;";
 
         using var reader = command.ExecuteReader();
 
@@ -138,33 +136,28 @@ public class BookService
     }
 
     // DELETE BOOK
+    
     public void DeleteBook(int bookID)
     {
         using var connection = Database.GetConnection();
-        using var command = connection.CreateCommand();
 
-        // Do not delete a book that still has physical copies.
-        command.CommandText = @"
-            SELECT COUNT(*)
-            FROM BookCopies
-            WHERE BookID = @BookID;";
+        string query = @"
+            UPDATE Books
+            SET IsDeleted = 1
+            WHERE BookID = @BookID
+            AND IsDeleted = 0";
+
+        using var command = new SqliteCommand(query, connection);
 
         command.Parameters.AddWithValue("@BookID", bookID);
 
-        int copyCount = Convert.ToInt32(command.ExecuteScalar());
+        int rowsAffected = command.ExecuteNonQuery();
 
-        if (copyCount > 0)
+        if (rowsAffected == 0)
         {
             throw new Exception(
-                "This book cannot be deleted because it still has book copies. " +
-                "Remove or resolve its copies first.");
+                "Book not found or it has already been deleted.");
         }
-
-        command.CommandText = @"
-            DELETE FROM Books
-            WHERE BookID = @BookID;";
-
-        command.ExecuteNonQuery();
     }
 
     // GET ONE BOOK FOR EDITING

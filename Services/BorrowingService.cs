@@ -155,11 +155,15 @@ public class BorrowingService
         using var connection = Database.GetConnection();
 
         string query = @"
-            SELECT bc.CopyID, bc.BookID, b.Title
-            FROM BookCopies bc
-            INNER JOIN Books b ON bc.BookID = b.BookID
-            WHERE bc.Status = 'Available'
-            ORDER BY b.Title, bc.CopyID";
+            SELECT
+            bc.CopyID,
+            bc.BookID,
+            b.Title
+        FROM BookCopies bc
+        INNER JOIN Books b ON bc.BookID = b.BookID
+        WHERE bc.Status = 'Available'
+        AND b.IsDeleted = 0
+        ORDER BY b.Title;";
 
         using var command = new SqliteCommand(query, connection);
         using var reader = command.ExecuteReader();

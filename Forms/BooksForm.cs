@@ -293,6 +293,7 @@ public class BooksForm : UserControl
     }
 
     // DELETE SELECTED BOOK
+    
     private void DeleteBook()
     {
         if (grid.SelectedRows.Count == 0)
@@ -304,10 +305,20 @@ public class BooksForm : UserControl
         int bookID = Convert.ToInt32(
             grid.SelectedRows[0].Cells[0].Value);
 
-        string title = grid.SelectedRows[0].Cells[1].Value?.ToString() ?? "";
+        string title =
+            grid.SelectedRows[0].Cells[1].Value?.ToString() ?? "";
+
+        int totalCopies = Convert.ToInt32(
+            grid.SelectedRows[0].Cells[4].Value);
+
+        string message =
+            $"Are you sure you want to delete '{title}'?\n\n" +
+            $"Total physical copies: {totalCopies}\n\n" +
+            "Copies without transaction history will also be deleted.";
 
         var confirm = MessageBox.Show(
-            $"Are you sure you want to delete '{title}'?",
+            $"Are you sure you want to remove '{title}' from the active inventory?\n\n" +
+            "Its physical copies and borrowing/sales history will be preserved.",
             "Confirm Delete",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning);
@@ -322,7 +333,7 @@ public class BooksForm : UserControl
             LoadBooks();
 
             MessageBox.Show(
-                "Book deleted successfully!",
+                "Book and its physical copies deleted successfully!",
                 "Success",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
