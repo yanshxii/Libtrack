@@ -54,7 +54,7 @@ public class DashboardForm : UserControl
         activity.Controls.Add(grid); layout.Controls.Add(activity, 1, 1);
 
         var overview = new GroupBox { Text = "Library Overview", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10, FontStyle.Bold), Padding = new Padding(12) };
-        var note = Ui.Label("Inventory summary\\n\\nFiction                 420 copies\\nNon-fiction          310 copies\\nScience                180 copies\\nHistory                 140 copies\\nOthers                  200 copies", 11);
+        var note = Ui.Label("Inventory summary" + Environment.NewLine + "" + Environment.NewLine + "Fiction                 420 copies" + Environment.NewLine + "Non-fiction          310 copies" + Environment.NewLine + "Science                180 copies" + Environment.NewLine + "History                 140 copies" + Environment.NewLine + "Others                  200 copies", 11);
         overview.Controls.Add(note); layout.Controls.Add(overview, 0, 2);
 
         var overdue = new GroupBox { Text = "Overdue Books", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10, FontStyle.Bold), Padding = new Padding(10) };

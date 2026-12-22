@@ -23,7 +23,7 @@ public class MainForm : Form
         var sidebar = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Navy, Padding = new Padding(12) };
         shell.Controls.Add(sidebar, 0, 0);
 
-        var brand = new Label { Text = "📚\\nLIBRARY\\nMANAGEMENT\\nSYSTEM", Dock = DockStyle.Top, Height = 170, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.White, Font = new Font("Segoe UI", 17, FontStyle.Bold) };
+        var brand = new Label { Text = "📚" + Environment.NewLine + "LIBRARY" + Environment.NewLine + "MANAGEMENT" + Environment.NewLine + "SYSTEM", Dock = DockStyle.Top, Height = 170, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.White, Font = new Font("Segoe UI", 17, FontStyle.Bold) };
         sidebar.Controls.Add(brand);
 
         var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(0, 8, 0, 0) };
