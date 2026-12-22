@@ -1,24 +1,222 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using LibTrack;
+
 namespace LibTrack;
 
 public class BooksForm : UserControl
 {
+    private readonly BookService bookService = new();
+    private DataGridView grid = new();
+    private TextBox search = new();
+
     public BooksForm()
     {
         BackColor = Ui.Pale;
-        Ui.PageHeader(this, "Books & Copies", "Manage book information, categories and individual physical copies.");
-        var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4, 78, 4, 4) }; Controls.Add(body);
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48 };
-        var search = Ui.SearchBox("Search title, author or ISBN...");
+
+        Ui.PageHeader(
+            this,
+            "Books & Copies",
+            "Manage book information, categories and individual physical copies.");
+
+        var body = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(4, 78, 4, 4)
+        };
+
+        Controls.Add(body);
+
+        // TOOLBAR
+        var toolbar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 48
+        };
+
+        search = Ui.SearchBox("Search title or author...");
+        search.TextChanged += (_, _) => LoadBooks();
+
         toolbar.Controls.Add(search);
-        foreach (var t in new[] { "Category: All", "Availability: All" }) { var c = new ComboBox { Width = 145, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(4, 7, 4, 4) }; c.Items.Add(t); c.SelectedIndex = 0; toolbar.Controls.Add(c); }
-        var add = Ui.Button("+ Add Book", true); add.Click += (_, _) => Ui.ShowNotConnected("Add Book"); toolbar.Controls.Add(add);
-        var edit = Ui.Button("Edit"); edit.Click += (_, _) => Ui.ShowNotConnected("Edit Book"); toolbar.Controls.Add(edit);
-        var remove = Ui.Button("Delete"); remove.Click += (_, _) => Ui.ShowNotConnected("Delete Book"); toolbar.Controls.Add(remove);
+
+        var add = Ui.Button("+ Add Book", true);
+        add.Click += (_, _) => AddBook();
+        toolbar.Controls.Add(add);
+
+        var edit = Ui.Button("Edit");
+        edit.Click += (_, _) => EditBook();
+        toolbar.Controls.Add(edit);
+
+        var remove = Ui.Button("Delete");
+        remove.Click += (_, _) => DeleteBook();
+        toolbar.Controls.Add(remove);
+
         body.Controls.Add(toolbar);
-        var grid = Ui.Grid(); Ui.AddColumns(grid, "Book ID", "Title", "Author", "Category", "Total Copies", "Available", "Borrowed");
-        grid.Rows.Add("B001", "The Great Gatsby", "F. Scott Fitzgerald", "Fiction", "5", "3", "2");
-        grid.Rows.Add("B002", "1984", "George Orwell", "Fiction", "4", "2", "2");
-        grid.Rows.Add("B003", "The Hobbit", "J.R.R. Tolkien", "Fantasy", "6", "5", "1");
-        body.Controls.Add(grid); grid.BringToFront();
+
+        // BOOKS GRID
+        grid = Ui.Grid();
+
+        Ui.AddColumns(
+            grid,
+            "Book ID",
+            "Title",
+            "Author",
+            "Category",
+            "Total Copies",
+            "Available",
+            "Borrowed");
+
+        grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        grid.MultiSelect = false;
+        grid.ReadOnly = true;
+        grid.AllowUserToAddRows = false;
+        grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+        body.Controls.Add(grid);
+        grid.BringToFront();
+
+        // LOAD DATABASE RECORDS
+        LoadBooks();
+    }
+
+    // LOAD BOOKS FROM DATABASE
+    private void LoadBooks()
+    {
+        try
+        {
+            var books = bookService.GetAllBooks();
+
+            string keyword = search.Text.Trim();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                books = books.Where(b =>
+                    b.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    b.Author.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                ).ToList();
+            }
+
+            grid.Rows.Clear();
+
+            foreach (var book in books)
+            {
+                grid.Rows.Add(
+                    book.BookID,
+                    book.Title,
+                    book.Author,
+                    book.Category,
+                    book.TotalCopies,
+                    book.Available,
+                    book.Borrowed
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not load books: " + ex.Message,
+                "Database Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    // ADD BOOK
+    private void AddBook()
+    {
+        using var form = new BookEditorForm();
+
+        if (form.ShowDialog(this) == DialogResult.OK)
+        {
+            LoadBooks();
+
+            MessageBox.Show(
+                "Book added successfully!",
+                "Success",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+    }
+
+    // EDIT SELECTED BOOK
+    private void EditBook()
+    {
+        if (grid.SelectedRows.Count == 0)
+        {
+            MessageBox.Show("Please select a book to edit.");
+            return;
+        }
+
+        int bookID = Convert.ToInt32(
+            grid.SelectedRows[0].Cells[0].Value);
+
+        var book = bookService.GetBookByID(bookID);
+
+        if (book == null)
+        {
+            MessageBox.Show("Book record not found.");
+            LoadBooks();
+            return;
+        }
+
+        using var form = new BookEditorForm(book);
+
+        if (form.ShowDialog(this) == DialogResult.OK)
+        {
+            LoadBooks();
+
+            MessageBox.Show(
+                "Book updated successfully!",
+                "Success",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+    }
+
+    // DELETE SELECTED BOOK
+    private void DeleteBook()
+    {
+        if (grid.SelectedRows.Count == 0)
+        {
+            MessageBox.Show("Please select a book to delete.");
+            return;
+        }
+
+        int bookID = Convert.ToInt32(
+            grid.SelectedRows[0].Cells[0].Value);
+
+        string title = grid.SelectedRows[0].Cells[1].Value?.ToString() ?? "";
+
+        var confirm = MessageBox.Show(
+            $"Are you sure you want to delete '{title}'?",
+            "Confirm Delete",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
+
+        if (confirm != DialogResult.Yes)
+            return;
+
+        try
+        {
+            bookService.DeleteBook(bookID);
+
+            LoadBooks();
+
+            MessageBox.Show(
+                "Book deleted successfully!",
+                "Success",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                ex.Message,
+                "Cannot Delete Book",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
     }
 }
