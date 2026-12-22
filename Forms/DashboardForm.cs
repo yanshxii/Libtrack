@@ -34,9 +34,13 @@ public class DashboardForm : UserControl
         {
             var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => RegisterBorrower(); quickGrid.Controls.Add(b);
         }
-        foreach (var name in new[] { "↔ Borrow Book", "↩ Return Book" })
+        foreach (var name in new[] { "↔ Borrow Book" })
         {
-            var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => Ui.ShowNotConnected(name); quickGrid.Controls.Add(b);
+            var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => ConfirmBorrowing(); quickGrid.Controls.Add(b);
+        }
+        foreach (var name in new[] { "↩ Return Book" })
+        {
+            var b = Ui.Button(name, true); b.Dock = DockStyle.Fill; b.Click += (_, _) => BorrowBook(); quickGrid.Controls.Add(b);
         }
         quick.Controls.Add(quickGrid);
         layout.Controls.Add(quick, 0, 1);
@@ -70,6 +74,18 @@ public class DashboardForm : UserControl
         BorrowersForm instance = new BorrowersForm();
         MethodInfo? method = typeof(BorrowersForm).GetMethod("RegisterBorrower", BindingFlags.NonPublic | BindingFlags.Instance);
         method?.Invoke(instance, null);
+    }
+    private void ConfirmBorrowing()
+    {
+        BorrowersForm instance = new BorrowersForm();
+        MethodInfo? method = typeof(BorrowersForm).GetMethod("ConfirmBorrowing", BindingFlags.NonPublic | BindingFlags.Instance);
+        method?.Invoke(instance, null);
+    }
+    private void BorrowBook()
+    {
+        MainForm instance = new MainForm();
+        MethodInfo? method = typeof(MainForm).GetMethod("ShowPage", BindingFlags.NonPublic | BindingFlags.Instance);
+        method?.Invoke(instance, new object[] { "Borrowing" });
     }
     private Control Stat(string title, string value, string symbol)
     {
