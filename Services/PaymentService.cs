@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 public class PaymentService
 {
     private readonly string connectionString =
-        "Data Source=library.db";
+        "Data Source=libtrack.db";
 
     public void SavePayment(Payment payment)
     {

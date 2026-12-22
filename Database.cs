@@ -1,12 +1,17 @@
 
 using Microsoft.Data.Sqlite;
+using System;
+using System.IO;
 
 namespace LibTrack;
 
 public static class Database
 {
-    public static string ConnectionString =
-        $"Data Source={Path.Combine(AppContext.BaseDirectory, "libtrack.db")}";
+    public static string DatabasePath =>
+        Path.Combine(AppContext.BaseDirectory, "libtrack.db");
+
+    public static string ConnectionString =>
+        $"Data Source={DatabasePath}";
 
     public static SqliteConnection GetConnection()
     {
@@ -22,138 +27,193 @@ public static class Database
 
     public static void Initialize()
     {
+        Directory.CreateDirectory(AppContext.BaseDirectory);
+
         using var connection = GetConnection();
         using var command = connection.CreateCommand();
 
-        command.CommandText = @"
+        command.CommandText = """
+        CREATE TABLE IF NOT EXISTS Categories (
+            CategoryID INTEGER PRIMARY KEY AUTOINCREMENT,
+            CategoryName TEXT NOT NULL UNIQUE,
+            Description TEXT
+        );
 
-CREATE TABLE IF NOT EXISTS Categories (
-    CategoryID INTEGER PRIMARY KEY AUTOINCREMENT,
-    CategoryName TEXT NOT NULL,
-    Description TEXT
-);
+        CREATE TABLE IF NOT EXISTS Books (
+            BookID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Title TEXT NOT NULL,
+            Author TEXT NOT NULL,
+            CategoryID INTEGER,
+            Description TEXT,
+            FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
+        );
 
-CREATE TABLE IF NOT EXISTS Books (
-    BookID INTEGER PRIMARY KEY AUTOINCREMENT,
-    Title TEXT NOT NULL,
-    Author TEXT NOT NULL,
-    CategoryID INTEGER NOT NULL,
-    Description TEXT,
+        CREATE TABLE IF NOT EXISTS BookCopies (
+            CopyID INTEGER PRIMARY KEY AUTOINCREMENT,
+            BookID INTEGER NOT NULL,
+            Status TEXT NOT NULL DEFAULT 'Available'
+                CHECK (Status IN ('Available', 'Borrowed', 'Sold')),
+            AcquisitionDate TEXT NOT NULL,
+            FOREIGN KEY (BookID) REFERENCES Books(BookID)
+        );
 
-    FOREIGN KEY (CategoryID)
-        REFERENCES Categories(CategoryID)
-);
+        CREATE TABLE IF NOT EXISTS Borrowers (
+            BorrowerID INTEGER PRIMARY KEY AUTOINCREMENT,
+            FullName TEXT NOT NULL,
+            ContactNumber TEXT,
+            Address TEXT
+        );
 
-CREATE TABLE IF NOT EXISTS BookCopies (
-    CopyID INTEGER PRIMARY KEY AUTOINCREMENT,
-    BookID INTEGER NOT NULL,
-    Status TEXT NOT NULL,
-    AcquisitionDate TEXT NOT NULL,
+        CREATE TABLE IF NOT EXISTS Transactions (
+            TransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
+            TransactionDate TEXT NOT NULL,
+            TotalAmount REAL NOT NULL DEFAULT 0,
+            TransactionType TEXT NOT NULL
+                CHECK (TransactionType IN ('Borrowing', 'Sale'))
+        );
 
-    FOREIGN KEY (BookID)
-        REFERENCES Books(BookID)
-);
+        CREATE TABLE IF NOT EXISTS BorrowTransactions (
+            TransactionID INTEGER PRIMARY KEY,
+            BorrowerID INTEGER NOT NULL,
+            CopyID INTEGER NOT NULL,
+            DueDate TEXT NOT NULL,
+            ReturnDate TEXT,
+            BorrowingFee REAL NOT NULL DEFAULT 0,
+            Status TEXT NOT NULL DEFAULT 'Active'
+                CHECK (Status IN ('Active', 'Returned', 'Overdue')),
+            FOREIGN KEY (TransactionID) REFERENCES Transactions(TransactionID),
+            FOREIGN KEY (BorrowerID) REFERENCES Borrowers(BorrowerID),
+            FOREIGN KEY (CopyID) REFERENCES BookCopies(CopyID)
+        );
 
-CREATE TABLE IF NOT EXISTS Borrowers (
-    BorrowerID INTEGER PRIMARY KEY AUTOINCREMENT,
-    FullName TEXT NOT NULL,
-    ContactNumber TEXT NOT NULL,
-    Address TEXT NOT NULL
-);
+        CREATE TABLE IF NOT EXISTS SalesTransactions (
+            SalesTransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
+            TransactionID INTEGER NOT NULL UNIQUE,
+            BookID INTEGER NOT NULL,
+            QuantitySold INTEGER NOT NULL DEFAULT 1,
+            UnitPrice REAL NOT NULL DEFAULT 0,
 
-CREATE TABLE IF NOT EXISTS Transactions (
-    TransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
-    TransactionDate TEXT NOT NULL,
-    TotalAmount REAL NOT NULL,
-    TransactionType TEXT NOT NULL
-);
+            FOREIGN KEY (TransactionID)
+                REFERENCES Transactions(TransactionID),
 
-CREATE TABLE IF NOT EXISTS BorrowTransactions (
-    TransactionID INTEGER PRIMARY KEY,
-    BorrowerID INTEGER NOT NULL,
-    DueDate TEXT NOT NULL,
-    ReturnDate TEXT,
-    BorrowingFee REAL NOT NULL,
-    Status TEXT NOT NULL,
+            FOREIGN KEY (BookID)
+                REFERENCES Books(BookID)
+        );
 
-    FOREIGN KEY (TransactionID)
-        REFERENCES Transactions(TransactionID),
+        CREATE TABLE IF NOT EXISTS SalesTransactionCopies (
+            SalesTransactionID INTEGER NOT NULL,
+            BookCopyID INTEGER NOT NULL UNIQUE,
+            PRIMARY KEY (SalesTransactionID, BookCopyID),
+            FOREIGN KEY (SalesTransactionID)
+                REFERENCES SalesTransactions(SalesTransactionID),
+            FOREIGN KEY (BookCopyID)
+                REFERENCES BookCopies(CopyID)
+        );
 
-    FOREIGN KEY (BorrowerID)
-        REFERENCES Borrowers(BorrowerID)
-);
+        CREATE TABLE IF NOT EXISTS Employees (
+            EmployeeID INTEGER PRIMARY KEY AUTOINCREMENT,
+            FullName TEXT NOT NULL,
+            Position TEXT NOT NULL,
+            ContactNumber TEXT
+        );
 
-CREATE TABLE IF NOT EXISTS SalesTransactions (
-    SalesTransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
-    TransactionID INTEGER NOT NULL UNIQUE,
-    CustomerName TEXT NOT NULL,
-    SaleDate TEXT NOT NULL,
+        CREATE TABLE IF NOT EXISTS AttendanceRecords (
+            AttendanceID INTEGER PRIMARY KEY AUTOINCREMENT,
+            EmployeeID INTEGER NOT NULL,
+            FullName TEXT NOT NULL,
+            AttendanceDate TEXT NOT NULL,
+            TimeIn TEXT,
+            TimeOut TEXT,
+            MorningTimeIn TEXT,
+            MorningTimeOut TEXT,
+            AfternoonTimeIn TEXT,
+            AfternoonTimeOut TEXT,
+            FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID),
+            UNIQUE(EmployeeID, AttendanceDate)
+        );
 
-    FOREIGN KEY(TransactionID)
-        REFERENCES Transactions(TransactionID)
-);
+        CREATE TABLE IF NOT EXISTS Payments (
+            PaymentId INTEGER PRIMARY KEY AUTOINCREMENT,
+            TransactionId INTEGER NOT NULL UNIQUE,
+            PaymentDate TEXT NOT NULL,
+            PaymentMethod TEXT NOT NULL,
+            PaymentStatus TEXT NOT NULL DEFAULT 'Pending',
+            FOREIGN KEY (TransactionId) REFERENCES Transactions(TransactionID)
+        );
 
-CREATE TABLE IF NOT EXISTS SalesTransactionCopies (
-    SalesTransactionID INTEGER NOT NULL,
-    BookCopyID INTEGER NOT NULL UNIQUE,
+        CREATE INDEX IF NOT EXISTS IX_Books_Title
+            ON Books(Title);
 
-    PRIMARY KEY(SalesTransactionID, BookCopyID),
+        CREATE INDEX IF NOT EXISTS IX_BookCopies_BookID
+            ON BookCopies(BookID);
 
-    FOREIGN KEY(SalesTransactionID)
-        REFERENCES SalesTransactions(SalesTransactionID),
+        CREATE INDEX IF NOT EXISTS IX_BookCopies_Status
+            ON BookCopies(Status);
 
-    FOREIGN KEY(BookCopyID)
-        REFERENCES BookCopies(CopyID)
-);
+        CREATE INDEX IF NOT EXISTS IX_BorrowTransactions_BorrowerID
+            ON BorrowTransactions(BorrowerID);
 
-CREATE TABLE IF NOT EXISTS Employees (
-    EmployeeID INTEGER PRIMARY KEY AUTOINCREMENT,
-    FullName TEXT NOT NULL,
-    Position TEXT NOT NULL,
-    ContactNumber TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS AttendanceRecords (
-    AttendanceID INTEGER PRIMARY KEY AUTOINCREMENT,
-    EmployeeID INTEGER NOT NULL,
-    FullName TEXT NOT NULL,
-    AttendanceDate TEXT NOT NULL,
-    TimeIn TEXT,
-    TimeOut TEXT,
-
-    FOREIGN KEY (EmployeeID)
-        REFERENCES Employees(EmployeeID),
-
-    UNIQUE (EmployeeID, AttendanceDate)
-);
-
-CREATE TABLE IF NOT EXISTS Payments (
-    PaymentId INTEGER PRIMARY KEY AUTOINCREMENT,
-    TransactionId INTEGER NOT NULL UNIQUE,
-    PaymentDate TEXT NOT NULL,
-    PaymentMethod TEXT NOT NULL,
-    PaymentStatus TEXT NOT NULL,
-
-    FOREIGN KEY (TransactionId)
-        REFERENCES Transactions(TransactionId)
-);
-
-";
-
-        command.ExecuteNonQuery();
-
-        // Default book categories
-        command.CommandText = @"
-INSERT OR IGNORE INTO Categories
-(CategoryName, Description)
-VALUES
-('Fiction', 'Fiction books'),
-('Non-Fiction', 'Non-fiction books'),
-('Science', 'Science books'),
-('History', 'History books'),
-('Reference', 'Reference books');
-";
+        CREATE INDEX IF NOT EXISTS IX_AttendanceRecords_Date
+            ON AttendanceRecords(AttendanceDate);
+        """;
 
         command.ExecuteNonQuery();
+
+        SeedCategories(connection);
+    }
+
+    private static void AddColumnIfMissing(
+        SqliteConnection connection,
+        string tableName,
+        string columnName,
+        string columnDefinition)
+    {
+        using var checkCommand = connection.CreateCommand();
+        checkCommand.CommandText = $"PRAGMA table_info({tableName});";
+
+        using var reader = checkCommand.ExecuteReader();
+
+        while (reader.Read())
+        {
+            if (string.Equals(
+                reader["name"]?.ToString(),
+                columnName,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+        }
+
+        reader.Close();
+
+        using var alterCommand = connection.CreateCommand();
+        alterCommand.CommandText =
+            $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition};";
+
+        alterCommand.ExecuteNonQuery();
+    }
+
+    private static void SeedCategories(SqliteConnection connection)
+    {
+        string[] categories =
+        {
+            "Fiction",
+            "Non-Fiction",
+            "Science",
+            "History",
+            "Technology",
+            "Reference"
+        };
+
+        foreach (string category in categories)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT OR IGNORE INTO Categories (CategoryName)
+                VALUES ($name);
+                """;
+            command.Parameters.AddWithValue("$name", category);
+            command.ExecuteNonQuery();
+        }
     }
 }

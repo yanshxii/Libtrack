@@ -4,7 +4,7 @@ using LibraryManagementApp;
 public class SalesService
 {
     private readonly string connectionString =
-        "Data Source=library.db";
+        "Data Source=libtrack.db";
 
     public void CreateSale(SalesTransaction sale, int copyID)
     {
@@ -55,15 +55,14 @@ public class SalesService
 
             string saleQuery = @"
                 INSERT INTO SalesTransactions
-                (TransactionID, SalesTransactionID, BookID, QuantitySold, UnitPrice)
+                (TransactionID, BookID, QuantitySold, UnitPrice)
                 VALUES
-                (@TransactionID, @SalesTransactionID, @BookID, @QuantitySold, @UnitPrice)";
+                (@TransactionID, @BookID, @QuantitySold, @UnitPrice)";
 
             using var saleCommand =
                 new SqliteCommand(saleQuery, connection, dbTransaction);
 
             saleCommand.Parameters.AddWithValue("@TransactionID", transactionID);
-            saleCommand.Parameters.AddWithValue("@SalesTransactionID", sale.SalesTransactionID);
             saleCommand.Parameters.AddWithValue("@BookID", sale.BookID);
             saleCommand.Parameters.AddWithValue("@QuantitySold", sale.QuantitySold);
             saleCommand.Parameters.AddWithValue("@UnitPrice", sale.UnitPrice);

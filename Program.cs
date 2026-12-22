@@ -1,3 +1,4 @@
+
 namespace LibTrack;
 
 internal static class Program
@@ -6,6 +7,9 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
+
+        Database.Initialize();
+
         Application.Run(new MainForm());
     }
 }

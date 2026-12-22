@@ -9,7 +9,7 @@ public class BookCopyService
         Sold
     }
     private readonly string connectionString =
-        "Data Source=library.db";
+        "Data Source=libtrack.db";
 
     public void AddBookCopy(BookCopy copy)
     {

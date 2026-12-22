@@ -1,3 +1,6 @@
+
+using System;
+
 public enum AttendanceStatus
 {
     MorningPresent,
@@ -12,108 +15,108 @@ public class AttendanceRecord
 {
     public int AttendanceID { get; set; }
     public int EmployeeID { get; set; }
-    public string FullName { get; set; }
+    public string FullName { get; set; } = string.Empty;
     public DateOnly AttendanceDate { get; set; }
-    public TimeOnly? TimeIn { get; set; }
-    public TimeOnly? TimeOut { get; set; }
 
-    public AttendanceRecord(
-        int attendanceID,
-        int employeeID,
-        string fullName,
-        DateOnly attendanceDate,
-        TimeOnly? timeIn,
-        TimeOnly? timeOut)
+    public TimeOnly? MorningTimeIn { get; set; }
+    public TimeOnly? MorningTimeOut { get; set; }
+
+    public TimeOnly? AfternoonTimeIn { get; set; }
+    public TimeOnly? AfternoonTimeOut { get; set; }
+
+    public AttendanceStatus? MorningStatus
     {
-        AttendanceID = attendanceID;
-        EmployeeID = employeeID;
-        FullName = fullName;
-        AttendanceDate = attendanceDate;
-        TimeIn = timeIn;
-        TimeOut = timeOut;
+        get
+        {
+            if (!MorningTimeIn.HasValue)
+                return null;
+
+            return MorningTimeIn.Value <= new TimeOnly(8, 4, 59)
+                ? AttendanceStatus.MorningPresent
+                : AttendanceStatus.MorningLate;
+        }
     }
 
-    // Validate and record time-in
-    public bool RecordTimeIn(TimeOnly currentTime)
+    public AttendanceStatus? AfternoonStatus
     {
-        if (TimeIn != null)
+        get
         {
-            Console.WriteLine("Time-in has already been recorded.");
-            return false;
+            if (!AfternoonTimeIn.HasValue)
+                return null;
+
+            return AfternoonTimeIn.Value <= new TimeOnly(12, 59, 59)
+                ? AttendanceStatus.AfternoonPresent
+                : AttendanceStatus.AfternoonLate;
         }
-
-        if (currentTime >= new TimeOnly(7, 30) &&
-            currentTime < new TimeOnly(12, 0))
-        {
-            TimeIn = currentTime;
-
-            if (currentTime < new TimeOnly(8, 5))
-                Console.WriteLine("Morning Present");
-            else
-                Console.WriteLine("Morning Late");
-
-            return true;
-        }
-
-        if (currentTime >= new TimeOnly(12, 45) &&
-            currentTime < new TimeOnly(17, 0))
-        {
-            TimeIn = currentTime;
-
-            if (currentTime < new TimeOnly(13, 0))
-                Console.WriteLine("Afternoon Present");
-            else
-                Console.WriteLine("Afternoon Late");
-
-            return true;
-        }
-
-        Console.WriteLine("Time-in is not allowed at this time.");
-        return false;
     }
 
-    // Validate and record time-out
-    public bool RecordTimeOut(TimeOnly currentTime)
+    public bool RecordMorningTimeIn(TimeOnly time)
     {
-        if (TimeIn == null)
-        {
-            Console.WriteLine("You must record time-in first.");
+        if (time < new TimeOnly(7, 30) ||
+            time > new TimeOnly(11, 59, 59))
             return false;
-        }
 
-        if (TimeOut != null)
-        {
-            Console.WriteLine("Time-out has already been recorded.");
+        if (MorningTimeIn.HasValue)
             return false;
-        }
 
-        if (currentTime >= new TimeOnly(12, 0) &&
-            currentTime <= new TimeOnly(12, 15))
-        {
-            TimeOut = currentTime;
-            Console.WriteLine("Morning Done");
-            return true;
-        }
+        MorningTimeIn = time;
+        return true;
+    }
 
-        if (currentTime >= new TimeOnly(17, 0) &&
-            currentTime <= new TimeOnly(17, 30))
-        {
-            TimeOut = currentTime;
-            Console.WriteLine("Afternoon Done");
-            return true;
-        }
+    public bool RecordMorningTimeOut(TimeOnly time)
+    {
+        if (time < new TimeOnly(12, 0) ||
+            time > new TimeOnly(12, 15))
+            return false;
 
-        Console.WriteLine("Time-out is not allowed at this time.");
-        return false;
+        if (!MorningTimeIn.HasValue || MorningTimeOut.HasValue)
+            return false;
+
+        MorningTimeOut = time;
+        return true;
+    }
+
+    public bool RecordAfternoonTimeIn(TimeOnly time)
+    {
+        if (time < new TimeOnly(12, 45) ||
+            time > new TimeOnly(16, 59, 59))
+            return false;
+
+        if (AfternoonTimeIn.HasValue)
+            return false;
+
+        AfternoonTimeIn = time;
+        return true;
+    }
+
+    public bool RecordAfternoonTimeOut(TimeOnly time)
+    {
+        if (time < new TimeOnly(17, 0) ||
+            time > new TimeOnly(17, 30))
+            return false;
+
+        if (!AfternoonTimeIn.HasValue || AfternoonTimeOut.HasValue)
+            return false;
+
+        AfternoonTimeOut = time;
+        return true;
     }
 
     public string GetAttendanceDetails()
     {
-        return $"Attendance ID: {AttendanceID}\n" +
-               $"Employee ID: {EmployeeID}\n" +
-               $"Name: {FullName}\n" +
-               $"Date: {AttendanceDate}\n" +
-               $"Time In: {TimeIn}\n" +
-               $"Time Out: {TimeOut}";
+        return
+            $"Employee: {FullName}\n" +
+            $"Date: {AttendanceDate:yyyy-MM-dd}\n" +
+            $"Morning In: {FormatTime(MorningTimeIn)}\n" +
+            $"Morning Out: {FormatTime(MorningTimeOut)}\n" +
+            $"Morning Status: {MorningStatus?.ToString() ?? "Not recorded"}\n" +
+            $"Afternoon In: {FormatTime(AfternoonTimeIn)}\n" +
+            $"Afternoon Out: {FormatTime(AfternoonTimeOut)}\n" +
+            $"Afternoon Status: {AfternoonStatus?.ToString() ?? "Not recorded"}";
+    }
+
+    private static string FormatTime(TimeOnly? time)
+    {
+        return time?.ToString("hh:mm tt") ?? "Not recorded";
     }
 }

@@ -32,6 +32,9 @@ public class MainForm : Form
         brand.BringToFront();
 
         AddNav(nav, "Dashboard", () => ShowPage("Dashboard"));
+        AddNav(nav, "Dashboard", () => ShowPage("Dashboard"));
+        AddNav(nav, "Dashboard", () => ShowPage("Dashboard"));
+        AddNav(nav, "Dashboard", () => ShowPage("Dashboard"));
         AddNav(nav, "Books", () => ShowPage("Books"));
         AddNav(nav, "Borrowers", () => ShowPage("Borrowers"));
         AddNav(nav, "Borrowing & Returns", () => ShowPage("Borrowing"));

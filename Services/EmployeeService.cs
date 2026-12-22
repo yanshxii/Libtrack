@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 public class EmployeeService
 {
-    private readonly string connectionString = "Data Source=library.db";
+    private readonly string connectionString = "Data Source=libtrack.db";
 
     // Add employee
     public void AddEmployee(Employee employee)
